@@ -104,7 +104,7 @@ Same sections, in this order:
 
 Three fresh-context adversarial reviews of the guide — one checking every claim against
 the sources, one walking it as a newcomer, one cutting redundancy — found things no gate
-can. Worth repeating for any substantial doc change:
+can. Worth repeating, as three passes of the reviewer, for any substantial doc change:
 
 - **Claims that are plausible and wrong.** "The peer map is empty after a reconnect"
   read well and was false: the gateway restores a retained position and sends a

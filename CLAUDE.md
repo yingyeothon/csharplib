@@ -71,7 +71,7 @@ dotnet test  Yingyeothon.sln -c Release
   see `rules/manual-verification.md`.
 - **Work on `main`; commit then push.** No topic branches — `rules/workflow.md`.
 - Follow the per-task completion ritual in `rules/workflow.md`, including its
-  three-subagent adversarial review before every commit that is not covered by the
-  narrow exemption in that file.
+  adversarial review (three subagents; one for a prose-only change, as defined there)
+  before every commit that is not covered by the narrow exemption in that file.
 - A release is a git tag, the user cuts it, and the version lives in three places that
   must agree — `rules/release.md`.

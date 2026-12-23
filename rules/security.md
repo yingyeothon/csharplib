@@ -86,13 +86,19 @@ wrong.
   been tested — and doing this is what found a prefix match in `check-docs.sh` that let
   a renamed type through, and three fail-open reads in `validate-packages.sh`, one of
   which passed while the assembly and the manifests carried different versions.
-- Make the broken input in a copy of the repo under `/tmp`, not in place. Reverting it
-  with `git checkout <file>` also discards any unstaged edit you had in that file
-  ([workflow.md](workflow.md)). The clone has the same trap: before the first scenario,
-  commit only the guard's own files there (`git add <paths> && git commit -m guard --
-  <paths>`), then undo each scenario with `git reset -q --hard && git clean -fd`, which
-  also drops what a scenario staged. Without that commit the reset reverts the guard you
-  copied in, and every later scenario silently runs the old one. That commit is throwaway: never push from the clone.
+- Make the broken input in a separate worktree, not in place:
+  `git worktree add --detach <scratch-dir> HEAD`, reused for every scenario and deleted
+  when done (`rm -rf <scratch-dir> && git worktree prune`). Never `cp -r` the repo: each
+  copy carries `artifacts/`. Reverting the input in place with `git checkout <file>`
+  also discards any unstaged edit you had in that file ([workflow.md](workflow.md)).
+  The worktree has the same trap: copy the guard's uncommitted files in, and before the
+  first scenario commit only those files there (`git -C <scratch-dir> add <paths> &&
+  git -C <scratch-dir> commit -m guard -- <paths>`), then undo each scenario with
+  `git -C <scratch-dir> reset -q --hard && git -C <scratch-dir> clean -fd`, which also
+  drops what a scenario staged. Never run these without `-C`: a shell that is back in
+  the real tree would lose its uncommitted work. Without that commit the reset reverts
+  the guard you copied in, and every later scenario silently runs the old one. That
+  commit is throwaway: never push from the worktree.
 - A leak already in history is not fixed by a new commit. Rewrite it
   (`git filter-repo --replace-text`) and force-push, and assume anything already
   cloned, forked or cached stays out. If a real credential ever lands here, rotating

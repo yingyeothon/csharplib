@@ -42,8 +42,9 @@
 - **`git checkout <file>` discards that file's unstaged edits**, silently and with no
   reflog to recover from. It is the wrong way to undo a scratch experiment on a file
   you have also been editing — copy the file aside first, or make the experiment in a
-  copy of the repo under `/tmp`. Paid for this session: testing a guard against a
-  deliberately broken `README.md` reverted an unrelated fix in the same file.
+  separate worktree ([security.md](security.md) has the commands). Paid for this
+  session: testing a guard against a deliberately broken `README.md` reverted an
+  unrelated fix in the same file.
 - Releases are git tags and are the **user's** call — see [release.md](release.md).
   **An unpushed commit on `main` whose only `check-docs.sh` failures are *"pins vX.Y.Z,
   which is not a tag yet"* is a pending release, not a broken tree.** Confirm with
@@ -90,8 +91,12 @@
 
    Name every level you ran and every one you skipped, with the reason. "Not
    applicable" is an answer; silence is not.
-3. **Run three fresh-context subagents to review the change adversarially, in
-   parallel, before committing — mandatory, not a judgement call.**
+3. **Have fresh-context subagents review the change adversarially before committing —
+   mandatory, not a judgement call.** Run **three, in parallel**, when it touches code,
+   tests, a script, a guard, CI or a version, or changes what a security or release rule
+   requires. Run **one**, which takes both fixed angles below, when it touches only
+   prose: READMEs, `CLAUDE.md`, `docs/`, `rules/` or `///` comments. Anything else,
+   `CONVENTIONS.md` and configuration files included, gets three.
    - **Exempt, and only this: a change to text no tool reads and no reader sees** —
      an implementation comment (`//`, `/* */`) that is *not* a `///` XML doc comment,
      whitespace `dotnet format` would produce, or a git-ignored file that is never
@@ -127,12 +132,14 @@
 
    [documentation.md](documentation.md) records what one such pass caught.
 4. Fold durable lessons into `rules/*.md`; update `rules/index.md` if files changed.
-   Then send **the rule diff only** to a fourth fresh reviewer with one question:
+   Then send **the rule diff only** to one more fresh reviewer (for a prose-only change,
+   put it to the step 3 reviewer when the rule text was already in its diff) with one
+   question:
    *can an agent with no memory of this session follow this exactly, and what will it
    do when it cannot?* Rule text written in step 4 was not in the diff step 3 read, so
    without this it is the least-reviewed text in the change — and every future session
    obeys it.
-5. Apply the feedback from all four. A finding you disagree with is answered by
+5. Apply the feedback from every reviewer. A finding you disagree with is answered by
    checking the source, not by weighing the reviewer's confidence. Re-run a reviewer
    only when this step changed the substance of what it read; editing rule text in
    answer to the rule reviewer does **not** re-trigger step 4, or you will not
